@@ -6,15 +6,12 @@
 
 ### Findings
 ***Protocols:** IMCP (Internet Message Control Protocols)
-<img width="551" height="275" alt="image" src="https://github.com/user-attachments/assets/7b1ac51b-ae84-4b83-b36a-abdeb1295965" />
-
+<img width="1916" height="987" alt="Screenshot 2026-11-30 130944" src="https://github.com/user-attachments/assets/ca68a4d9-e57e-4a35-9cc0-4e3dbd473b38" />
 
 ***Encoded Payload (Hex):** `55315644564559794d44497a6532467058326c7a58324e7662327839`
-<img width="595" height="672" alt="image" src="https://github.com/user-attachments/assets/da73e83a-7b3b-480d-bcc4-7aeb3f240353" />
-
+<img width="750" height="815" alt="Screenshot 2026-11-30 131114" src="https://github.com/user-attachments/assets/9f184edd-3a8f-4810-bc8a-26c4cdf86b7b" />
 
 ***Encoded Payload (Base64):** `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`
-
 <img width="1201" height="697" alt="image" src="https://github.com/user-attachments/assets/cfb14f73-708f-4465-9451-1014936189b7" />
 
 
@@ -26,12 +23,12 @@
 
 ### Findings
 * **FTP Session / Link Found:** Transfer of `global_thermonuclear_war.gamerules.txt` and URL `https://tinyurl.com/yr5zprz4`
-  <img width="595" height="288" alt="image" src="https://github.com/user-attachments/assets/04f4c04b-f380-49d8-ba0a-768df8421dde" />
+  <img width="1917" height="927" alt="Screenshot 2026-11-30 221134" src="https://github.com/user-attachments/assets/6f9de1cc-6507-4a5f-b61a-57e57260a74d" />
 
   <img width="595" height="139" alt="image" src="https://github.com/user-attachments/assets/b8c529e7-deb5-4df1-8a5d-a3ac939b01a2" />
 
 * **Linked Resource:** Google Doc titled **"Club Tux"** containing a Pigpen/Tic-Tac-Toe cipher symbol sequence
-  <img width="595" height="183" alt="image" src="https://github.com/user-attachments/assets/4e14d6e3-6190-4d35-b5d8-31e93510020d" />
+  <img width="1916" height="591" alt="Screenshot 2026-11-30 132211" src="https://github.com/user-attachments/assets/0e691f96-45e1-497e-96ae-e6aaab719ca3" />
 
 * **Decoded Flag:** `SUCTF2023{EX MACHINA AVA}`
 
