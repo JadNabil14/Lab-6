@@ -1,0 +1,109 @@
+**Topic** File Analysis - Scanning Results
+
+---
+
+## Question 1: Analyse 'packet1.pap' and Find the Flag
+
+### Findings
+***Protocols:** IMCP (Internet Message Control Protocols)
+<img width="551" height="275" alt="image" src="https://github.com/user-attachments/assets/7b1ac51b-ae84-4b83-b36a-abdeb1295965" />
+
+
+***Encoded Payload (Hex):** `55315644564559794d44497a6532467058326c7a58324e7662327839`
+<img width="595" height="672" alt="image" src="https://github.com/user-attachments/assets/da73e83a-7b3b-480d-bcc4-7aeb3f240353" />
+
+
+***Encoded Payload (Base64):** `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`
+
+<img width="1201" height="697" alt="image" src="https://github.com/user-attachments/assets/cfb14f73-708f-4465-9451-1014936189b7" />
+
+
+***Decoded Flag:** `SUCTF2023{ai_is_cool}
+
+---
+
+## Question 2: Analyse `packet2.pcap` and Find the Flag
+
+### Findings
+* **FTP Session / Link Found:** Transfer of `global_thermonuclear_war.gamerules.txt` and URL `https://tinyurl.com/yr5zprz4`
+  <img width="595" height="288" alt="image" src="https://github.com/user-attachments/assets/04f4c04b-f380-49d8-ba0a-768df8421dde" />
+
+  <img width="595" height="139" alt="image" src="https://github.com/user-attachments/assets/b8c529e7-deb5-4df1-8a5d-a3ac939b01a2" />
+
+* **Linked Resource:** Google Doc titled **"Club Tux"** containing a Pigpen/Tic-Tac-Toe cipher symbol sequence
+  <img width="595" height="183" alt="image" src="https://github.com/user-attachments/assets/4e14d6e3-6190-4d35-b5d8-31e93510020d" />
+
+* **Decoded Flag:** `SUCTF2023{EX MACHINA AVA}`
+
+---
+
+## Question 3: Interpret an Nmap Output
+
+| Port / Protocol | State | Service | Version |
+| :--- | :--- | :--- | :--- |
+| `21/tcp` | open | ftp | `vsftpd 2.3.4` |
+| `22/tcp` | open | ssh | `OpenSSH 5.3p1` |
+| `80/tcp` | open | http | `Apache 2.2.8` |
+| `139/tcp` | open | netbios-ssn | — |
+| `445/tcp` | open | microsoft-ds | `Windows 7 Professional 7601 Service Pack 1`[cite: 1] |
+
+
+### 1. What an Attacker Can Do With Each Port?
+* **'21 tcp' ('ftp'):** Attempts anonymous or brute force authentication, enumerate/upload/download files or probe version-specific behaviour.
+
+* **`22/tcp` (`ssh`):** Perform banner/version enumeration, brute force credentials, or target outdated SSH configuration.
+
+* **`80/tcp` (`http`):** Enumerate web directories/files, probe web applications for vulnerabilities, or check for known web server flaws.
+
+* **`139/tcp` (`netbios-ssn`) & `445/tcp` (`microsoft-ds`):** Enumerate SMB shares, user accounts, and system information, attempt authentication/relay attacks, or target vulnerable SMB services.
+
+### 2. What vulnerabilities are likely present based on the version?
+* **`vsftpd 2.3.4`:** Associated with the backdoor vulnerability **CVE-2011-2523** in compromised distributions.
+
+* **`OpenSSH 5.3p1`:** Legacy release affected by historical vulnerabilities and outdated cryptographic/cipher defaults.
+
+* **`Apache 2.2.8`:** End-of-life web server version with multiple historical flaws (such as **CVE-2011-3192** and other 2.2.x advisories).
+
+**`Windows 7 Professional 7601 SP1` (`139/445/tcp`):** End-of-life operating system; unpatched SMB implementations are historically associated with high-impact remote code execution flaws such as **MS17-010 / CVE-2017-0144 (EternalBlue)**.
+
+### 3. Which one is the highest risk and why?
+* **`445/tcp` (`microsoft-ds` on Windows 7 SP1)** and **`21/tcp` (`vsftpd 2.3.4`)** pose the highest risk because unpatched SMB services on an end-of-life Windows host can enable unauthenticated Remote Code Execution (RCE) and lateral movement, while `vsftpd 2.3.4` is tied to a known backdoor scenario.
+
+### 4. What attack path can be built from this?
+* **Reconnaissance & Enumeration:** Confirm open ports (`21, 22, 80, 139, 445`), inspect SMB shares/HTTP content, and verify exact service and patch versions.
+* **Initial Access:** Exploit or abuse an exposed, unpatched/weak service (such as SMB on `445/tcp`, FTP on `21/tcp`, HTTP on `80/tcp`, or SSH on `22/tcp`).
+* **Privilege Escalation & Lateral Movement:** Escalate privileges (`SYSTEM` or `root`), collect credentials/tokens, and pivot laterally across reachable hosts.
+
+### 5. What should be the remediation?
+* **Upgrade / Decommission EOL Software:** Retire Windows 7 SP1 and upgrade `Apache 2.2.8`, `OpenSSH 5.3p1`, and `vsftpd 2.3.4` to supported, patched versions.
+* **Apply Security Patches:** Install all relevant OS and service security updates.
+* **Restrict Exposure & Harden Services:** Block `139/tcp`, `445/tcp`, and `21/tcp` from untrusted networks via firewall rules; disable SMBv1; use SFTP/SSH instead of cleartext FTP; enforce strong authentication and key-based SSH access.
+
+## Question 4: Identify the OS (OS Fingerprinting) — TTL
+
+| Sample / Output | Observed TTL | Likely OS / Device | Reasoning |
+| :--- | :--- | :--- | :--- |
+| **Image 1** | `64` | Linux / Unix-like | Matches standard `64` initial TTL (`0` hops on localhost) |
+| **Image 2** | `255` | Network device (Cisco IOS router/switch) | Matches standard `255` initial TTL for network appliances |
+| **Image 3** | `128` | Windows | Matches standard `128` initial TTL for Windows hosts |
+
+## Question 5: Analyse the Nessus File (`Network_Scan.nessus`) — "Ghostcat"
+
+| Field | Details |
+| :--- | :--- |
+| **Vulnerability** | Apache Tomcat AJP Connector Request Injection (Ghostcat) — Plugin `#134862` |
+| **CVE** | `CVE-2020-1938` |
+| **Port** | `8009/tcp` |
+| **Protocol** | `AJP` (`ajp13` over TCP) |
+| **CVSS Score** | `9.8` (Critical) |
+| **Exploit Availability** | High exploit code maturity; public PoC scripts, vulnerability checkers, and Metasploit / Exploit-DB references exist (verified directly by Nessus plugin output) |
+
+### Remediation
+* Upgrade Apache Tomcat to a patched release (`7.0.100`, `8.5.51`, `9.0.31`, or later).
+* Disable the AJP connector in `server.xml` if unused, or bind it to a trusted interface with `requiredSecret` configured and block `8009/tcp` at the firewall.
+
+### Proof
+<img width="1917" height="731" alt="Screenshot 2026-11-30 220725" src="https://github.com/user-attachments/assets/0182d414-633e-40f0-96f7-047e703794ac" />
+
+<img width="1710" height="682" alt="image" src="https://github.com/user-attachments/assets/d4c948d4-901e-499a-aecd-7cb81c7683c0" />
+
