@@ -1,8 +1,8 @@
 # LAB 6: Scanning — Individual 
 
 * **Name:** Jad Nabil Bin Jefri
-* **Class:** L01-B01
-* **Course:** Vulnerability Assessment 
+* **Id:** 52215226019
+* **Class:** L01-B01 
 
 ---
 
@@ -10,29 +10,44 @@
 ### 1. Local HTTP Server Setup (`localhost`)
 A local test web server was configured in Kali Linux using Python's built-in HTTP server module on port `8000.
 
-<img width="525" height="56" alt="Screenshot 2026-12-01 170342" src="https://github.com/user-attachments/assets/9181165b-1e7b-4c3b-93a9-3ca090882fad" />
+<img width="955" height="197" alt="image" src="https://github.com/user-attachments/assets/adaa95bc-d6f0-4402-8ede-4ed57f07ac2a" />
 
 ### 2. Localhost Port Scanning & Flag Comparison 
 #### A. Scans With Active HTTP Server on Port 8000
-Once `python3 -m http.server 8000` was running, scans using `-v`, `-sT`, and `-sV` were executed against `localhost`
+Once `python3 -m http.server 8000` was running, scans using `-sV`, `-v`, and `-sT` were executed against `localhost`
 
-<img width="876" height="682" alt="image" src="https://github.com/user-attachments/assets/74aa2dc2-ba2f-4127-9fb2-b507f197b04e" />
+<img width="758" height="762" alt="image" src="https://github.com/user-attachments/assets/b4eff931-c182-4d6b-8b46-6a3678913395" />
 
-#### Flag Comparison & Analysis
-* **`-v` (Verbose):** Displays scan stages, timing metrics, and packet statistics (`Raw packets sent: 1 (44B) | Rcvd: 2 (88B)`).
-* **`-sT` (TCP Connect):** Completes the full TCP three-way handshake (`SYN` → `SYN-ACK` → `ACK`) via `connect()`; works without root privileges, though it is noisier and more easily logged than a SYN scan.
-* **`-sV` (Service & Version Detection):** Sends active application-layer probes (`GET` and `POST` requests visible in the Python HTTP server logs) to determine the exact daemon (`SimpleHTTPServer 0.6`) and runtime (`Python 3.13.12`), taking longer (`7.19s`) than port-only scans
+
+#### Flag & Scan Behavior Analysis
+* **`-sV` (Service & Version Detection):** Sends active application-layer probes (GET and POST requests visible in the server log) against open ports to fingerprint software banners and versions (SimpleHTTPServer 0.6 on Python 3.13.12), taking 7.13s rather than milliseconds because it waits on probe responses.
+
+* **`-v` (Verbose):** Increases diagnostic output detail without changing how probes are sent—showing scan stages, live open-port discovery, timing metrics, and packet statistics (Raw packets sent: 1 (44B) | Rcvd: 2 (88B) when open).
+  
+* **`-sT` (TCP Connect):** Uses the operating system's connect() system call to complete full TCP three-way handshakes (SYN → SYN-ACK → ACK) rather than raw-packet SYN probing, producing the same 8000/tcp open result (0.09s).
 
 ### 3. Scanning Authorized External Target (`scanme.nmap.org`)
 Port range scans (`1–100` and `1–1000`) and targeted version/timing scans (`-sV -T4`, selected after reviewing `nmap --help`) were run against `scanme.nmap.org` (`45.33.32.156`)
 
-<img width="1021" height="738" alt="image" src="https://github.com/user-attachments/assets/e1b1a33a-1287-4799-95d8-ce7aa5b08d79" />
+<img width="738" height="652" alt="image" src="https://github.com/user-attachments/assets/69549386-5e5a-4f32-9ac2-b39dcfce2b3b" />
 
-<img width="835" height="250" alt="image" src="https://github.com/user-attachments/assets/da7818d9-c1df-4352-ba5e-c00205ee058f" />
+#### External Scan Analysis
+* **Timing & Retransmissions (-T4 vs Default:** Running nmap -p 1-1000 scanme.nmap.org without -T4 hit a retransmission cap of 10 and stalled for minutes due to dropped or rate-limited packets on filtered ports, whereas -T4 lowered the retransmission cap to 6 and completed in 69.12s.
+* **Filter Port Variation:** Filtered ports and counts can shift slightly between runs over the internet due to packet drops, firewall rate-limiting, or transient network conditions.
 
 ## Lab B: Port Scanning with Metasploit
 ### 1. Commands & Execution
 Metasploit was launched with `sudo msfconsole` so raw-packet SYN scanning (`CAP_NET_RAW`) could execute, and `auxiliary/scanner/portscan/syn` was run against `scanme.nmap.org`
+
+msf > use auxiliary/scanner/portscan/syn
+
+msf auxiliary(scanner/portscan/syn) > set RHOSTS scanme.nmap.org
+
+msf auxiliary(scanner/portscan/syn) > set PORTS 22,80
+
+msf auxiliary(scanner/portscan/syn) > set THREADS 20
+
+msf auxiliary(scanner/portscan/syn) > run
 
 <img width="911" height="707" alt="image" src="https://github.com/user-attachments/assets/f931f518-9f65-473c-a173-e27cddcf8c52" />
 
