@@ -2,6 +2,44 @@
 
 ---
 
+## Lab A: Network & Port Scanning with Nmap
+### 1. Local HTTP Server Setup (`localhost`)
+A local test web server was configured in Kali Linux using Python's built-in HTTP server module on port `8000.
+
+<img width="525" height="56" alt="Screenshot 2026-12-01 170342" src="https://github.com/user-attachments/assets/9181165b-1e7b-4c3b-93a9-3ca090882fad" />
+
+### 2. Localhost Port Scanning & Flag Comparison 
+#### A. Scans With Active HTTP Server on Port 8000
+Once `python3 -m http.server 8000` was running, scans using `-v`, `-sT`, and `-sV` were executed against `localhost`
+
+<img width="876" height="682" alt="image" src="https://github.com/user-attachments/assets/74aa2dc2-ba2f-4127-9fb2-b507f197b04e" />
+
+#### Flag Comparison & Analysis
+* **`-v` (Verbose):** Displays scan stages, timing metrics, and packet statistics (`Raw packets sent: 1 (44B) | Rcvd: 2 (88B)`).
+* **`-sT` (TCP Connect):** Completes the full TCP three-way handshake (`SYN` → `SYN-ACK` → `ACK`) via `connect()`; works without root privileges, though it is noisier and more easily logged than a SYN scan.
+* **`-sV` (Service & Version Detection):** Sends active application-layer probes (`GET` and `POST` requests visible in the Python HTTP server logs) to determine the exact daemon (`SimpleHTTPServer 0.6`) and runtime (`Python 3.13.12`), taking longer (`7.19s`) than port-only scans
+
+### 3. Scanning Authorized External Target (`scanme.nmap.org`)
+Port range scans (`1–100` and `1–1000`) and targeted version/timing scans (`-sV -T4`, selected after reviewing `nmap --help`) were run against `scanme.nmap.org` (`45.33.32.156`)
+
+<img width="1021" height="738" alt="image" src="https://github.com/user-attachments/assets/e1b1a33a-1287-4799-95d8-ce7aa5b08d79" />
+
+<img width="835" height="250" alt="image" src="https://github.com/user-attachments/assets/da7818d9-c1df-4352-ba5e-c00205ee058f" />
+
+## Lab B: Port Scanning with Metasploit
+### 1. Commands & Execution
+Metasploit was launched with `sudo msfconsole` so raw-packet SYN scanning (`CAP_NET_RAW`) could execute, and `auxiliary/scanner/portscan/syn` was run against `scanme.nmap.org`
+
+<img width="911" height="707" alt="image" src="https://github.com/user-attachments/assets/f931f518-9f65-473c-a173-e27cddcf8c52" />
+
+<img width="1018" height="292" alt="image" src="https://github.com/user-attachments/assets/bc84247e-2c0a-419f-b347-c3c4fb7fb131" />
+
+### 2. Comparison With Nmap
+* **Match:** Yes—both Nmap and Metasploit's SYN port scanner identified ports `22` and `80` as open on `45.33.32.156` (`scanme.nmap.org`).
+* **Differences:** Nmap provides built-in service/version fingerprinting (`-sV`), OS hints, and cleaner summary tables, whereas Metasploit's SYN module requires root/raw-packet permissions (`sudo`) and integrates directly into an exploitation workflow.
+
+## Lab C: Network Scan.nessus, packet1.pcap, packet2.pcap
+
 ## Question 1: Analyse 'packet1.pap' and Find the Flag
 
 ### Findings
