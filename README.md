@@ -1,4 +1,8 @@
-**Topic** File Analysis - Scanning Results
+# LAB 6: Scanning — Individual 
+
+* **Name:** Jad Nabil Bin Jefri
+* **Class:** L01-B01
+* **Course:** Vulnerability Assessment 
 
 ---
 
